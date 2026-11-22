@@ -115,3 +115,8 @@ dep
 
 # Check output
 /check.vvp
+
+# Local Windows builds and runtime
+/local-build/
+/local-runtime/
+/local-runtime-prev/
