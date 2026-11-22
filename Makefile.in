@@ -135,7 +135,7 @@ endif
 
 # This rule rules the compiler in the trivial hello.vl program to make
 # sure the basics were compiled properly.
-check: all
+check: all check-stringheap
 	$(foreach dir,$(SUBDIRS),$(MAKE) -C $(dir) $@ && ) true
 	test -r check.conf || cp $(srcdir)/check.conf .
 	driver/iverilog -B. -BMvpi -BPivlpp -tcheck -ocheck.vvp $(srcdir)/examples/hello.vl
@@ -153,6 +153,15 @@ else
 	vvp/vvp -M- -M./vpi ./check.vvp | grep 'Hello, World'
 endif
 
+.PHONY: check-stringheap
+check-stringheap: stringheap_test@EXEEXT@
+	./stringheap_test@EXEEXT@
+
+stringheap_test@EXEEXT@: $(srcdir)/libmisc/stringheap_test.cc StringHeap.o
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) $(LDFLAGS) -o $@ $^
+
+StringHeap.o: | dep
+
 clean:
 	$(foreach dir,$(SUBDIRS),$(MAKE) -C $(dir) $@ && ) true
 	rm -f *.o parse.cc parse.h lexor.cc
@@ -161,6 +170,7 @@ clean:
 	rm -f lexor_keyword.cc libivl.a libvpi.a iverilog-vpi syn-rules.cc
 	rm -rf dep
 	rm -f version.exe
+	rm -f stringheap_test@EXEEXT@
 
 distclean: clean
 	$(foreach dir,$(SUBDIRS),$(MAKE) -C $(dir) $@ && ) true
